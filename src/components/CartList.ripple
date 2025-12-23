@@ -1,0 +1,19 @@
+import { CartCard } from '../components/CartCard.ripple'
+import { type CardItem } from '../types/CardItem'
+
+interface CartCardProps {
+  items: CardItem[]
+  onRemove: (item: CardItem) => void
+}
+
+
+export component CartList({ items, onRemove }: CartCardProps) {
+	<div class="flex flex-col gap-2">
+		for (const item of items) {
+			<CartCard
+				item={item}
+				onRemove={item => onRemove(item)}
+			/>
+		}
+	</div>
+}

@@ -1,0 +1,11 @@
+@config "../tailwind.config.ts";
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./styles/theme.css";
+
+body {
+  background: radial-gradient(circle at top left, #1a1c2b, #0d0e17 85%);
+  width: 100%;
+  height: 100%;
+}

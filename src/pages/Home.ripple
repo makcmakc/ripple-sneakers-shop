@@ -1,0 +1,18 @@
+import { ProductList } from '../components/ProductList.ripple'
+import { type CardItem } from '../types/CardItem'
+
+interface ProductCardProps {
+  items: CardItem[]
+  onAddToCart: (item: CardItem) => void
+  onAddFavorite: (item: CardItem) => void
+	onRemoveFavorite: (item: CardItem) => void
+}
+
+export component Home({ items, onAddToCart, onAddFavorite, onRemoveFavorite }: ProductCardProps) {
+	<ProductList
+		items={items}
+		onAddToCart={(item) => onAddToCart(item)}
+		onAddFavorite={(item) => onAddFavorite(item)}
+		onRemoveFavorite={(item) => onRemoveFavorite(item)}
+	/>
+}

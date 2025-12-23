@@ -1,0 +1,155 @@
+import { track, effect } from "ripple"
+import * as routing from "routing-machine"
+import { useMachine, normalizeProps } from "zag-ripple"
+import axios from 'axios'
+
+import { RouteContext } from "./lib/route-context"
+
+import { Home } from './pages/Home.ripple'
+import { Favorites } from './pages/Favorites.ripple'
+import { NotFound } from './pages/NotFound.ripple'
+
+import { Header } from './components/Header.ripple'
+import { Cart } from './components/Cart.ripple'
+
+
+export component App() {
+  /* Routing */	
+	const service = useMachine(routing.machine, {
+		id: "router",
+		routes: [
+			{ path: "/", name: "home" },
+			{ path: "/favorites", name: "favorites" },
+			{ path: "*", name: "not-found" },
+		],
+	})
+
+	const router = track(() => routing.connect(service, normalizeProps))
+
+	RouteContext.set(router)
+
+	/* Data */	
+	const products = #[]
+
+	const fetchData = async () => {
+		try {
+			const data = await axios.get('http://localhost:8888/api/sneakers')
+				.then(res => res.data.data)
+
+			@products.push(...data)
+			@favorites.push(...data.filter(d => d.isFavorite))
+			@cart.push(...data.filter(d => {
+				if (d.isAdded) @totalPrice += d.price
+				return d.isAdded
+			}))
+		} catch (e) {
+			console.log(e)
+		}
+	}
+
+  effect(async () => {
+		await fetchData() // on component mount
+  })
+
+	/* Favorites */	
+	const favorites = #[]
+
+	const handleAddFavorite = (item) => {
+		@favorites.push({...item, isFavorite: true})
+		@products.find(p => p.id === item.id).isFavorite = true
+	}
+
+	const handleRemoveFavorite = (item) => {
+		const idx = @favorites.findIndex(obj => obj.id === item.id)
+		@products.find(p => p.id === item.id).isFavorite = false
+		if (idx !== -1) @favorites.splice(idx, 1)
+	}
+
+	/* Cart */
+	const cart = #[]
+	const totalPrice = track(0)
+
+	const handleAddToCart = (item) => {
+		@cart.push(item)
+		@totalPrice += item.price
+	}
+
+	const handleRemoveFromCart = (item) => {
+		const idx = @cart.findIndex(obj => obj.id === item.id)
+		if (idx !== -1) {
+			@cart.splice(idx, 1)
+			@totalPrice -= item.price
+		}
+
+		if (@totalPrice === 0) {
+			handleDrawerClose()
+		}
+	}
+
+	const handleSubmit = () => {
+		alert('Your order has been successfully created.')
+	}
+
+	/* Drawer */
+	let isDrawerOpen = track(false)
+
+	const handleDrawerOpen = () => @isDrawerOpen = true
+
+	const handleDrawerClose = () => @isDrawerOpen = false
+
+	<Cart
+		totalPrice={@totalPrice}
+		items={@cart}
+		isDrawerOpen={@isDrawerOpen}
+		onDrawerClose={() => handleDrawerClose()}
+		onRemoveProduct={(item) => handleRemoveFromCart(item)}
+		onSubmit={() => handleSubmit()}
+	/>
+
+	<div class="wrapper">
+    <Header
+			totalPrice={@totalPrice}
+			onDrawerOpen={() => handleDrawerOpen()}
+		/>
+
+    <main class="content">
+      if(@router.currentRouteName === "home") {
+        <Home
+					onAddFavorite={item => handleAddFavorite(item)}
+					onRemoveFavorite={item => handleRemoveFavorite(item)}
+					onAddToCart={item => handleAddToCart(item)}
+					items={products}
+				/>
+      } 
+
+      if(@router.currentRouteName === "favorites") {
+        <Favorites
+					items={@favorites}
+					onRemoveFavorite={item => handleRemoveFavorite(item)}
+					onAddToCart={item => handleAddToCart(item)}
+				/>
+      }
+
+      if(@router.currentRouteName === "not-found") {
+        <NotFound />
+      }
+    </main>
+	</div>
+
+	<style>	
+    .wrapper {
+			min-height: 100vh;
+			flex-direction: column;
+			color: #f2f4f8;
+			font-family: 'Inter', 'Segoe UI', sans-serif;
+			max-width: 1200px;
+			margin: 0 auto;
+			padding: 0 10px;
+    }
+
+    .content {
+      margin-top: 2em;
+      margin-bottom: 2em;
+    }		
+	</style>
+}

@@ -1,0 +1,62 @@
+import { CartList } from '../components/CartList.ripple'
+import { type CardItem } from '../types/CardItem'
+
+interface CartProps {
+  totalPrice: number
+  isDrawerOpen: boolean
+  items: []
+  onDrawerClose: () => void
+  onRemoveProduct: (item: CardItem) => void
+  onSubmit: () => void
+}
+
+
+export component Cart({ totalPrice, items, isDrawerOpen, onRemoveProduct, onDrawerClose, onSubmit }: CartProps) {
+
+  const handleOverlayClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (e.target === e.currentTarget) onDrawerClose()
+  }
+
+  <div class={['overlay absolute w-full h-full bg-[rgba(0,0,0,0.5)] z-1 invisible opacity-0 overflow-hidden left-0 top-0', {'overlayVisible visible opacity-100': isDrawerOpen}]} onClick={(e) => handleOverlayClick(e)}>
+    <div class={["drawer flex flex-col bg-slate-900 absolute w-105 h-full shadow-[-10px_4px_24px_rgba(0,0,0,0.1)]  z-1 transition-transform duration-300 ease-[ease-out] px-6 py-6 right-0", {"translate-x-0": isDrawerOpen}, {'translate-x-full': !isDrawerOpen}]}>
+      <button class="cursor-pointer ml-auto" onClick={() => onDrawerClose()}>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x text-slate-300"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+
+      if (!totalPrice) {
+        <div class="flex h-full items-center justify-center">
+          <div class="flex flex-col items-center justify-center">
+            <img src={'../src/assets/package-icon.png'} />
+            <h3 class="text-slate-300 mt-2 text-2xl">{'Empty Cart'}</h3>
+            <span class="text-slate-400 mt-2 text-sm">{'Add at least one pair of sneakers to make an order.'}</span>
+          </div>
+        </div>
+      } else {
+        <div class="mt-6 mb-6 h-full max-h-screen overflow-y-auto flex flex-col flex-grow">
+          <CartList items={items} onRemove={(item) => onRemoveProduct(item)} />
+        </div>
+
+        <div class="flex flex-col gap-4 mt-auto border-t pt-6 border-slate-600">
+          <div class="flex gap-2 text-slate-300 text-xl">
+            <span>{'Total:'}</span>
+            <div class="flex-1"></div>
+            <b>{ totalPrice } {'$'}</b>
+          </div>
+
+          <button
+            class="mt-4 transition bg-primary w-full rounded-xl py-3 text-white disabled:bg-slate-300 hover:bg-primary-foreground active:bg-primary-foreground hover:text-secondary-foreground cursor-pointer"
+            onClick={() => onSubmit()}
+          >
+            {'Order'}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  <style>
+    .overlay {
+      transition: opacity 0.1s ease-out, visibility 0.1s ease-out;
+    }
+  </style>
+}

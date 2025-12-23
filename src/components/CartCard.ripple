@@ -1,0 +1,26 @@
+import { type CardItem } from '../types/CardItem'
+
+interface CartCardProps {
+  item: CardItem
+  onRemove: (item: CardItem) => void
+}
+
+export component CartCard({ item, onRemove }: CartCardProps) {
+	<div class="flex items-center relative border border-slate-800 rounded-lg p-3">
+		<img src={'../src/assets'+item?.imageUrl} class="h-22 w-22 rounded object-cover aspect-square" />
+
+    <div class="flex items-center ml-2 w-full">
+      <div class="flex flex-col flex-1">
+        <p class="text-slate-300 truncate max-w-[220px]">{item?.title}</p>
+        <span class="text-slate-400">{'Price: '} { item?.price } {' $'}</span>
+      </div>
+
+      <button
+        class="text-slate-400 hover:text-slate-100 cursor-pointer"
+        onClick={() => onRemove(item)}
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash-icon lucide-trash"><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </button>
+    </div>
+	</div>
+}
